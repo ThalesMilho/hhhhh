@@ -1,70 +1,141 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>360 Virtual Tour | Minimal UI</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="description" content="360 Virtual Tour" />
+  <title>360° Virtual Tour</title>
+
+  <!-- ─────────────────────────────────────────
+       CSS Styling
+  ───────────────────────────────────────────── -->
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body class="dark-mode">
-    <!-- Loading Screen -->
-    <div id="loader" class="loader-overlay">
-        <div class="loader-content">
-            <div class="spinner"></div>
-            <p>Carregando Experiência...</p>
-        </div>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       LOADING OVERLAY
+       Shown during scene transitions.
+       Removed by JS once the scene is ready.
+  ═══════════════════════════════════════════ -->
+  <div id="loader" class="loader" aria-live="polite" aria-label="Loading scene">
+    <div class="loader__spinner"></div>
+    <span class="loader__label">Loading…</span>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       PANORAMA CONTAINER
+       Marzipano renders the WebGL canvas here.
+       Must be position:relative and fill viewport.
+  ═══════════════════════════════════════════ -->
+  <div id="pano"></div>
+
+  <!-- ══════════════════════════════════════════
+       SCENE NAVIGATION BAR
+       Thumbnail buttons to jump between scenes.
+       Populated dynamically by app.js.
+  ═══════════════════════════════════════════ -->
+  <nav id="scene-nav" class="scene-nav" aria-label="Scene navigation">
+    <!-- JS inserts <button> elements here -->
+  </nav>
+
+  <!-- ══════════════════════════════════════════
+       SCENE TITLE BADGE
+       Shows the current scene name in the corner.
+  ═══════════════════════════════════════════ -->
+  <div id="scene-title" class="scene-title" aria-live="polite"></div>
+
+  <!-- ══════════════════════════════════════════
+       HOTSPOT TEMPLATE (hidden)
+       Cloned by JS for every hotspot.
+       Keeping it in HTML keeps JS leaner.
+  ═══════════════════════════════════════════ -->
+  <template id="hotspot-tpl">
+    <div class="hotspot" role="button" tabindex="0" aria-label="Go to next scene">
+      <div class="hotspot__ring"></div>
+      <div class="hotspot__dot"></div>
+      <span class="hotspot__label"></span>
     </div>
+  </template>
 
-    <!-- Main Container -->
-    <main id="app-container">
-        <!-- Background Placeholder (Where the 360 engine will live) -->
-        <div id="panorama-viewer"></div>
+  <!-- Marzipano – Smart Fallback Loading System -->
+  <script>
+    (function() {
+      'use strict';
 
-        <!-- Top Bar / Room Info -->
-        <header class="ui-overlay top-bar">
-            <div class="room-info">
-                <h1 id="room-title">Sala de Estar Principal</h1>
-                <span class="status-dot"></span>
-            </div>
-            <div class="top-actions">
-                <button id="fullscreen-btn" class="glass-btn" title="Tela Cheia">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-                </button>
-            </div>
-        </header>
+      // Configuration
+      var MARZIPANO_URLS = [
+        // Try local first (fastest, most reliable)
+        { src: 'libs/marzipano.js', name: 'local file' },
+        // Then try CDN
+        { src: 'https://cdn.jsdelivr.net/npm/marzipano@0.10.2/dist/marzipano.js', name: 'CDN' }
+      ];
 
-        <!-- Side Navigation Menu -->
-        <nav id="side-menu" class="ui-overlay side-menu">
-            <button id="menu-toggle" class="glass-btn toggle-btn">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-            </button>
-            <div class="menu-content">
-                <h3>Ambientes</h3>
-                <ul class="env-list">
-                    <li class="active" data-scene="living">Sala de Estar</li>
-                    <li data-scene="kitchen">Cozinha Gourmet</li>
-                    <li data-scene="bedroom">Suíte Master</li>
-                    <li data-scene="balcony">Varanda</li>
-                </ul>
-            </div>
-        </nav>
+      var currentUrlIndex = 0;
 
-        <!-- Visual Hotspot Example -->
-        <div class="hotspot" style="top: 50%; left: 60%;">
-            <div class="hotspot-icon">
-                <div class="pulse"></div>
-            </div>
-            <div class="hotspot-label">Ver Detalhes</div>
-        </div>
+      /**
+       * Attempt to load Marzipano from a specific URL
+       */
+      function attemptLoad() {
+        if (currentUrlIndex >= MARZIPANO_URLS.length) {
+          // All sources failed
+          showError('Failed to load Marzipano library from all sources. Please check your internet connection and that libs/marzipano.js exists.');
+          return;
+        }
 
-        <!-- Bottom Controls -->
-        <footer class="ui-overlay bottom-bar">
-            <div class="navigation-hints">
-                <span>Arraste para girar</span>
-            </div>
-        </footer>
-    </main>
+        var urlConfig = MARZIPANO_URLS[currentUrlIndex];
+        console.log('Attempting to load Marzipano from: ' + urlConfig.name);
 
-    <script src="script.js"></script>
+        var script = document.createElement('script');
+        script.src = urlConfig.src;
+
+        script.onload = function() {
+          // Verify Marzipano loaded correctly
+          if (typeof Marzipano !== 'undefined' && Marzipano.Viewer) {
+            console.log('✅ Marzipano loaded successfully from ' + urlConfig.name);
+            loadApp();
+          } else {
+            console.log('⚠ Script loaded but Marzipano not defined, trying next source...');
+            currentUrlIndex++;
+            attemptLoad();
+          }
+        };
+
+        script.onerror = function() {
+          console.log('❌ Failed to load from ' + urlConfig.name + ', trying next source...');
+          currentUrlIndex++;
+          attemptLoad();
+        };
+
+        document.head.appendChild(script);
+      }
+
+      /**
+       * Load the main app.js
+       */
+      function loadApp() {
+        var appScript = document.createElement('script');
+        appScript.src = 'app.js';
+        appScript.onerror = function() {
+          showError('Failed to load app.js. Make sure it exists in the same directory as index.html.');
+        };
+        document.head.appendChild(appScript);
+      }
+
+      /**
+       * Display error message to user
+       */
+      function showError(message) {
+        var loader = document.getElementById('loader');
+        loader.innerHTML = '<div style="color: #ff6b6b; font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 20px; text-align: center; line-height: 1.6;">' + 
+          '<strong>Error:</strong> ' + message + 
+          '<br><br><small style="opacity: 0.7;">Check the browser console (F12) for more details.</small>' +
+          '</div>';
+      }
+
+      // Start the loading process
+      attemptLoad();
+    })();
+  </script>
 </body>
 </html>

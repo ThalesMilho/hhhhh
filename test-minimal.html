@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>360° Tour - Minimal Test</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .scene-nav__button {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 10px 15px;
+      margin: 5px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .scene-nav__button:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    .scene-nav__button.active {
+      background: rgba(255,255,255,0.4);
+      border-color: white;
+    }
+    #loader {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      text-align: center;
+      z-index: 1000;
+      background: rgba(0,0,0,0.8);
+      padding: 20px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="loader__spinner"></div>
+    <span class="loader__label">Carregando...</span>
+  </div>
+
+  <div id="pano"></div>
+
+  <nav id="scene-nav" class="scene-nav" aria-label="Scene navigation">
+    <!-- Navigation buttons will be added here -->
+  </nav>
+
+  <div id="scene-title" class="scene-title" aria-live="polite"></div>
+
+  <!-- Marzipano CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/marzipano@0.10.2/marzipano.js"></script>
+  <script src="app-minimal.js"></script>
+</body>
+</html>

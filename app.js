@@ -56,9 +56,9 @@
   ═══════════════════════════════════════════════════════════ */
   var SCENES = [
     {
-      id:    'entrance',
-      label: 'Entrance Hall',
-      src:   'scenes/entrance.jpg',
+      id:    'sala',
+      label: 'Sala de Estar',
+      src:   'scenes/Gemini_Generated_Image_idiwl1idiwl1idiw.png',
       initialView: {
         yaw:   0,
         pitch: 0,
@@ -68,21 +68,21 @@
         {
           yaw:    0.8,        // slightly to the right of center
           pitch: -0.15,       // just below horizon
-          target: 'room1',
-          label:  'Go to Room 1'
+          target: 'cozinha',
+          label:  'Ir para Cozinha'
         },
         {
           yaw:   -1.2,
           pitch: -0.1,
-          target: 'room2',
-          label:  'Go to Room 2'
+          target: 'suite',
+          label:  'Ir para Suíte'
         }
       ]
     },
     {
-      id:    'room1',
-      label: 'Room 1',
-      src:   'scenes/room1.jpg',
+      id:    'cozinha',
+      label: 'Cozinha Gourmet',
+      src:   'scenes/Gemini_Generated_Image_p54ciap54ciap54c.png',
       initialView: {
         yaw:   0,
         pitch: 0,
@@ -92,21 +92,21 @@
         {
           yaw:    Math.PI,    // 180° — face opposite wall
           pitch: -0.1,
-          target: 'entrance',
-          label:  'Back to Entrance'
+          target: 'sala',
+          label:  'Voltar para Sala'
         },
         {
           yaw:    0.4,
           pitch: -0.2,
-          target: 'room2',
-          label:  'Go to Room 2'
+          target: 'varanda',
+          label:  'Ir para Varanda'
         }
       ]
     },
     {
-      id:    'room2',
-      label: 'Room 2',
-      src:   'scenes/room2.jpg',
+      id:    'varanda',
+      label: 'Varanda',
+      src:   'scenes/Gemini_Generated_Image_yt3ccfyt3ccfyt3c.png',
       initialView: {
         yaw:   0,
         pitch: 0,
@@ -116,14 +116,38 @@
         {
           yaw:   -0.5,
           pitch: -0.15,
-          target: 'entrance',
-          label:  'Back to Entrance'
+          target: 'cozinha',
+          label:  'Voltar para Cozinha'
         },
         {
           yaw:    1.2,
           pitch: -0.1,
-          target: 'room1',
-          label:  'Go to Room 1'
+          target: 'suite',
+          label:  'Ir para Suíte'
+        }
+      ]
+    },
+    {
+      id:    'suite',
+      label: 'Suíte Master',
+      src:   'scenes/Gemini_Generated_Image_yt3ccfyt3ccfyt3c.png',
+      initialView: {
+        yaw:   0,
+        pitch: 0,
+        fov:   Math.PI / 2
+      },
+      hotspots: [
+        {
+          yaw:   -0.5,
+          pitch: -0.15,
+          target: 'sala',
+          label:  'Voltar para Sala'
+        },
+        {
+          yaw:    1.2,
+          pitch: -0.1,
+          target: 'varanda',
+          label:  'Ir para Varanda'
         }
       ]
     }
@@ -287,7 +311,16 @@
     }
 
     /* Build image source from the path in the manifest */
-    var source = Marzipano.ImageUrlSource.fromString(sceneCfg.src);
+    // Note: ImageUrlSource is undefined in this Marzipano version
+    // Using alternative approach based on debug findings
+    var source;
+    if (Marzipano.ImageUrlSource && Marzipano.ImageUrlSource.fromString) {
+      source = Marzipano.ImageUrlSource.fromString(sceneCfg.src);
+    } else {
+      // Fallback: use direct URL string (works with some Marzipano versions)
+      console.log('ImageUrlSource not available, using direct URL:', sceneCfg.src);
+      source = sceneCfg.src;
+    }
 
     /* Build a fresh RectilinearView for this scene's initial camera */
     var view = createViewForScene(sceneCfg.initialView);

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>CDN Test - 360° Viewer</title>
+  <style>
+    body { margin: 0; padding: 0; background: #000; font-family: Arial, sans-serif; }
+    #pano { width: 100vw; height: 100vh; }
+    #loader { 
+      position: fixed; 
+      top: 50%; 
+      left: 50%; 
+      transform: translate(-50%, -50%); 
+      color: white; 
+      text-align: center;
+      z-index: 1000;
+    }
+    .spinner { 
+      border: 3px solid rgba(255,255,255,0.3); 
+      border-top: 3px solid white; 
+      border-radius: 50%; 
+      width: 40px; 
+      height: 40px; 
+      animation: spin 1s linear infinite; 
+      margin: 0 auto 10px;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="spinner"></div>
+    <div>Loading 360° Viewer...</div>
+  </div>
+  <div id="pano"></div>
+  
+  <!-- Try CDN first -->
+  <script src="https://cdn.jsdelivr.net/npm/marzipano@0.10.2/marzipano.js"></script>
+  <script>
+    console.log('Starting CDN test...');
+    
+    // Check if Marzipano loaded
+    setTimeout(function() {
+      if (typeof Marzipano === 'undefined') {
+        document.getElementById('loader').innerHTML = '<div style="color: red;">❌ Marzipano failed to load from CDN</div>';
+        console.error('Marzipano not available from CDN');
+      } else {
+        console.log('✅ Marzipano loaded from CDN:', Marzipano);
+        document.getElementById('loader').innerHTML = '<div>✅ Marzipano loaded! Testing scene...</div>';
+        
+        // Try to create a simple scene
+        try {
+          var viewer = new Marzipano.Viewer(document.getElementById('pano'));
+          console.log('✅ Viewer created');
+          
+          // Use a known working equirectangular image
+          var source = Marzipano.ImageSource.fromImage('scenes/Gemini_Generated_Image_idiwl1idiwl1idiw.png');
+          var geometry = new Marzipano.EquirectGeometry([{width: 4000}]);
+          var view = new Marzipano.StaticView({yaw: 0, pitch: 0, fov: Math.PI/3});
+          var scene = viewer.createScene({source: source, geometry: geometry, view: view, pinFirstLevel: true});
+          
+          scene.switchTo().then(function() {
+            document.getElementById('loader').style.display = 'none';
+            console.log('✅ Scene loaded successfully!');
+          }).catch(function(err) {
+            document.getElementById('loader').innerHTML = '<div style="color: orange;">⚠️ Scene error: ' + err.message + '</div>';
+            console.error('Scene error:', err);
+          });
+          
+        } catch(err) {
+          document.getElementById('loader').innerHTML = '<div style="color: red;">❌ Error: ' + err.message + '</div>';
+          console.error('Error:', err);
+        }
+      }
+    }, 2000);
+  </script>
+</body>
+</html>

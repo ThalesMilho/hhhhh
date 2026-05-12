@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Marzipano</title>
+</head>
+<body>
+    <h2>Marzipano Debug</h2>
+    <div id="output"></div>
+    
+    <script src="libs/marzipano.js"></script>
+    <script>
+        const output = document.getElementById('output');
+        
+        function log(msg) {
+            console.log(msg);
+            output.innerHTML += '<p>' + msg + '</p>';
+        }
+        
+        if (typeof Marzipano !== 'undefined') {
+            log('✅ Marzipano loaded successfully');
+            log('Marzipano object keys: ' + Object.keys(Marzipano));
+            
+            if (Marzipano.ImageSource) {
+                log('✅ Marzipano.ImageSource exists');
+                log('ImageSource methods: ' + Object.getOwnPropertyNames(Marzipano.ImageSource));
+            } else {
+                log('❌ Marzipano.ImageSource does NOT exist');
+            }
+            
+            if (Marzipano.imageSource) {
+                log('✅ Marzipano.imageSource exists (lowercase)');
+                log('imageSource methods: ' + Object.getOwnPropertyNames(Marzipano.imageSource));
+            } else {
+                log('❌ Marzipano.imageSource does NOT exist (lowercase)');
+            }
+            
+            // Try alternative API
+            try {
+                var source = Marzipano.imageSource_fromImage('scenes/Gemini_Generated_Image_idiwl1idiwl1idiw.png');
+                log('✅ Marzipano.imageSource_fromImage works');
+            } catch(e) {
+                log('❌ Marzipano.imageSource_fromImage failed: ' + e.message);
+            }
+            
+        } else {
+            log('❌ Marzipano not loaded');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Image Loading</title>
+</head>
+<body>
+    <h2>Testing Panoramic Images</h2>
+    
+    <h3>Image 1 (Sala de Estar):</h3>
+    <img src="scenes/Gemini_Generated_Image_idiwl1idiwl1idiw.png" style="max-width: 300px; height: auto;">
+    
+    <h3>Image 2 (Cozinha):</h3>
+    <img src="scenes/Gemini_Generated_Image_p54ciap54ciap54c.png" style="max-width: 300px; height: auto;">
+    
+    <h3>Image 3 (Varanda):</h3>
+    <img src="scenes/Gemini_Generated_Image_yt3ccfyt3ccfyt3c.png" style="max-width: 300px; height: auto;">
+    
+    <hr>
+    <h3>Console Test:</h3>
+    <div id="console-output"></div>
+    
+    <script>
+        const output = document.getElementById('console-output');
+        
+        function log(msg) {
+            output.innerHTML += '<p>' + msg + '</p>';
+        }
+        
+        // Test image loading
+        const images = [
+            'scenes/Gemini_Generated_Image_idiwl1idiwl1idiw.png',
+            'scenes/Gemini_Generated_Image_p54ciap54ciap54c.png', 
+            'scenes/Gemini_Generated_Image_yt3ccfyt3ccfyt3c.png'
+        ];
+        
+        images.forEach((src, index) => {
+            const img = new Image();
+            img.onload = () => log('✅ Image ' + (index + 1) + ' loaded successfully');
+            img.onerror = () => log('❌ Image ' + (index + 1) + ' failed to load');
+            img.src = src;
+        });
+        
+        // Test Marzipano loading
+        log('Testing Marzipano...');
+        const script = document.createElement('script');
+        script.src = 'libs/marzipano.js';
+        script.onload = () => log('✅ Marzipano loaded successfully');
+        script.onerror = () => log('❌ Marzipano failed to load');
+        document.head.appendChild(script);
+    </script>
+</body>
+</html>
