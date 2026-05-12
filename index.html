@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>360 Virtual Tour | Minimal UI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-mode">
+    <!-- Loading Screen -->
+    <div id="loader" class="loader-overlay">
+        <div class="loader-content">
+            <div class="spinner"></div>
+            <p>Carregando Experiência...</p>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main id="app-container">
+        <!-- Background Placeholder (Where the 360 engine will live) -->
+        <div id="panorama-viewer"></div>
+
+        <!-- Top Bar / Room Info -->
+        <header class="ui-overlay top-bar">
+            <div class="room-info">
+                <h1 id="room-title">Sala de Estar Principal</h1>
+                <span class="status-dot"></span>
+            </div>
+            <div class="top-actions">
+                <button id="fullscreen-btn" class="glass-btn" title="Tela Cheia">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Side Navigation Menu -->
+        <nav id="side-menu" class="ui-overlay side-menu">
+            <button id="menu-toggle" class="glass-btn toggle-btn">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            </button>
+            <div class="menu-content">
+                <h3>Ambientes</h3>
+                <ul class="env-list">
+                    <li class="active" data-scene="living">Sala de Estar</li>
+                    <li data-scene="kitchen">Cozinha Gourmet</li>
+                    <li data-scene="bedroom">Suíte Master</li>
+                    <li data-scene="balcony">Varanda</li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Visual Hotspot Example -->
+        <div class="hotspot" style="top: 50%; left: 60%;">
+            <div class="hotspot-icon">
+                <div class="pulse"></div>
+            </div>
+            <div class="hotspot-label">Ver Detalhes</div>
+        </div>
+
+        <!-- Bottom Controls -->
+        <footer class="ui-overlay bottom-bar">
+            <div class="navigation-hints">
+                <span>Arraste para girar</span>
+            </div>
+        </footer>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
